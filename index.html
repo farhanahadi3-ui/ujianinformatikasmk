@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Real-Time Informatika</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 600px;
+            box-sizing: border-box;
+        }
+
+        h2, h3 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--primary-color);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+
+        button.secondary {
+            background-color: #64748b;
+        }
+        button.secondary:hover {
+            background-color: #475569;
+        }
+
+        .input-field {
+            margin-bottom: 15px;
+        }
+
+        .input-field label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Ujian Style mirip UNBK */
+        .option-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .option-btn {
+            text-align: left;
+            background-color: #f8fafc;
+            color: var(--text-color);
+            border: 1px solid #cbd5e1;
+            font-weight: normal;
+        }
+
+        .option-btn:hover {
+            background-color: #e2e8f0;
+        }
+
+        .option-btn.selected {
+            background-color: #dbeafe;
+            border-color: var(--primary-color);
+            color: var(--secondary-color);
+        }
+
+        .nav-ujian {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .timer {
+            text-align: right;
+            font-weight: bold;
+            color: #dc2626;
+            margin-bottom: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        table, th, td {
+            border: 1px solid #cbd5e1;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f1f5f9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="halaman-awal">
+            <h2>Selamat Datang di Ujian Informatika</h2>
+            <p style="text-align: center;">Silakan pilih peran Anda untuk masuk ke sistem:</p>
+            <div class="btn-group">
+                <button onclick="pilihRole('siswa')">Siswa</button>
+                <button onclick="pilihRole('guru')" class="secondary">Guru</button>
+            </div>
+        </div>
+
+        <div id="form-siswa" class="hidden">
+            <h3>Login Siswa</h3>
+            <div class="input-field">
+                <label>Nama Lengkap</label>
+                <input type="text" id="nama-siswa" placeholder="Masukkan nama Anda">
+            </div>
+            <div class="input-field">
+                <label>NIS (Nomor Induk Siswa)</label>
+                <input type="text" id="nis-siswa" placeholder="Masukkan NIS Anda">
+            </div>
+            <div class="btn-group">
+                <button onclick="kembaliKeAwal()" class="secondary">Kembali</button>
+                <button onclick="loginSiswa()">Mulai Ujian</button>
+            </div>
+        </div>
+
+        <div id="form-guru" class="hidden">
+            <h3>Login Guru</h3>
+            <div class="input-field">
+                <label>Kode Akses</label>
+                <input type="password" id="kode-guru" placeholder="Masukkan kode akses">
+            </div>
+            <div class="btn-group">
+                <button onclick="kembaliKeAwal()" class="secondary">Kembali</button>
+                <button onclick="loginGuru()">Masuk</button>
+            </div>
+        </div>
+
+        <div id="halaman-ujian" class="hidden">
+            <div class="timer">Sisa Waktu: <span id="waktu-mundur">10:00</span></div>
+            <h3 id="nomor-soal">Soal 1 dari 10</h3>
+            <p id="teks-soal" style="font-size: 18px; font-weight: 500;"></p>
+            
+            <div class="option-container" id="pilihan-jawaban">
+                </div>
+
+            <div class="nav-ujian">
+                <button id="btn-prev" onclick="soalSebelumnya()" class="secondary">Sebelumnya</button>
+                <button id="btn-next" onclick="soalBerikutnya()">Berikutnya</button>
+            </div>
+        </div>
+
+        <div id="halaman-hasil" class="hidden">
+            <h3>Ujian Selesai!</h3>
+            <p>Terima kasih telah menyelesaikan ujian.</p>
+            <div style="background: #f8fafc; padding: 15px; border-radius: 6px; margin: 15px 0;">
+                <p><strong>Nama:</strong> <span id="hasil-nama"></span></p>
+                <p><strong>NIS:</strong> <span id="hasil-nis"></span></p>
+                <p><strong>Skor Akhir:</strong> <span id="hasil-skor" style="font-size: 20px; color: var(--primary-color); font-weight: bold;"></span> / 100</p>
+            </div>
+            <button onclick="kembaliKeAwal()">Keluar</button>
+        </div>
+
+        <div id="halaman-guru" class="hidden">
+            <h3>Dashboard Guru - Rekap Nilai Real-Time</h3>
+            <p>Berikut adalah data siswa yang telah menyelesaikan ujian di perangkat ini:</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>NIS</th>
+                        <th>Skor</th>
+                        <th>Waktu Selesai</th>
+                    </tr>
+                </thead>
+                <tbody id="tabel-nilai">
+                    </tbody>
+            </table>
+            <br>
+            <button onclick="kembaliKeAwal()" class="secondary">Log Out</button>
+        </div>
+
+    </div>
+
+    <script>
+        // DATA SOAL INFORMATIKA (SISTEM JARINGAN KOMPUTER)
+        const bankSoal = [
+            { q: "Perangkat jaringan yang berfungsi menghubungkan dua jaringan yang berbeda segmen IP adalah...", a: ["Hub", "Switch", "Router", "Access Point"], c: 2 },
+            { q: "Topologi jaringan yang seluruh komputernya terhubung pada satu kabel pusat (bus) disebut...", a: ["Topologi Star", "Topologi Bus", "Topologi Ring", "Topologi Mesh"], c: 1 },
+            { q: "IP Address 192.168.1.1 termasuk dalam kategori kelas...", a: ["Kelas A", "Kelas B", "Kelas C", "Kelas D"], c: 2 },
+            { q: "Protokol yang digunakan untuk memberikan IP Address secara otomatis ke komputer klien adalah...", a: ["DHCP", "DNS", "FTP", "HTTP"], c: 0 },
+            { q: "Kabel jaringan yang menggunakan transmisi cahaya untuk mengirimkan data adalah...", a: ["UTP", "Coaxial", "Fiber Optic", "STP"], c: 2 },
+            { q: "Susunan warna kabel UTP standar T568B untuk urutan pertama dan kedua adalah...", a: ["Putih Hijau - Hijau", "Putih Oranye - Oranye", "Putih Biru - Biru", "Putih Cokelat - Cokelat"], c: 1 },
+            { q: "Perangkat yang berfungsi membagi sinyal internet dan bekerja pada Layer 2 (Data Link) secara pintar/smart adalah...", a: ["Hub", "Switch", "Repeater", "Modem"], c: 1 },
+            { q: "Layanan yang menerjemahkan nama domain (seperti google.com) menjadi alamat IP disebut...", a: ["DHCP", "FTP", "DNS", "NTP"], c: 2 },
+            { q: "Perintah CLI pada Windows untuk mengecek konektivitas antar dua komputer di jaringan adalah...", a: ["ipconfig", "ping", "traceroute", "netstat"], c: 1 },
+            { q: "Teknologi jaringan tanpa kabel yang bekerja pada frekuensi 2.4 GHz atau 5 GHz dinamakan...", a: ["Bluetooth", "Wi-Fi", "Infrared", "Ethernet"], c: 1 }
+        ];
+
+        let currentSiswa = { nama: "", nis: "" };
+        let jawabanSiswa = Array(10).fill(null);
+        let indeksSoal = 0;
+        let sisaWaktu = 600; // 10 Menit dalam detik
+        let intervalTimer;
+
+        // DATABASE SIMULASI (Menggunakan LocalStorage agar datanya tersimpan real-time di browser)
+        if (!localStorage.getItem('rekapNilai')) {
+            localStorage.setItem('rekapNilai', JSON.stringify([]));
+        }
+
+        // NAVIGASI HALAMAN
+        function pindahHalaman(idTarget) {
+            document.getElementById('halaman-awal').classList.add('hidden');
+            document.getElementById('form-siswa').classList.add('hidden');
+            document.getElementById('form-guru').classList.add('hidden');
+            document.getElementById('halaman-ujian').classList.add('hidden');
+            document.getElementById('halaman-hasil').classList.add('hidden');
+            document.getElementById('halaman-guru').classList.add('hidden');
+
+            document.getElementById(idTarget).classList.remove('hidden');
+        }
+
+        function pilihRole(role) {
+            if (role === 'siswa') pindahHalaman('form-siswa');
+            if (role === 'guru') pindahHalaman('form-guru');
+        }
+
+        function kembaliKeAwal() {
+            clearInterval(intervalTimer);
+            pindahHalaman('halaman-awal');
+        }
+
+        // PROSES LOGIN
+        function loginSiswa() {
+            const nama = document.getElementById('nama-siswa').value.trim();
+            const nis = document.getElementById('nis-siswa').value.trim();
+
+            if (nama === "" || nis === "") {
+                alert("Nama dan NIS wajib diisi!");
+                return;
+            }
+
+            currentSiswa = { nama: nama, nis: nis };
+            jawabanSiswa = Array(10).fill(null);
+            indeksSoal = 0;
+            sisaWaktu = 600; 
+
+            pindahHalaman('halaman-ujian');
+            tampilkanSoal();
+            mulaiTimer();
+        }
+
+        function loginGuru() {
+            const kode = document.getElementById('kode-guru').value;
+            if (kode === "Farhan24") {
+                pindahHalaman('halaman-guru');
+                muatTabelGuru();
+            } else {
+                alert("Kode akses salah! Gunakan kode yang benar.");
+            }
+            document.getElementById('kode-guru').value = "";
+        }
+
+        // LOGIK UJIAN (MIRIP UNBK)
+        function tampilkanSoal() {
+            const soal = bankSoal[indeksSoal];
+            document.getElementById('nomor-soal').innerText = `Soal ${indeksSoal + 1} dari 10`;
+            document.getElementById('teks-soal').innerText = soal.q;
+
+            const containerJawaban = document.getElementById('pilihan-jawaban');
+            containerJawaban.innerHTML = "";
+
+            const huruf = ['A', 'B', 'C', 'D'];
+            soal.a.forEach((opsi, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `option-btn ${jawabanSiswa[indeksSoal] === idx ? 'selected' : ''}`;
+                btn.innerText = `${huruf[idx]}. ${opsi}`;
+                btn.onclick = () => pilihJawaban(idx);
+                containerJawaban.appendChild(btn);
+            });
+
+            // Atur tombol Navigasi
+            document.getElementById('btn-prev').style.visibility = indeksSoal === 0 ? 'hidden' : 'visible';
+            document.getElementById('btn-next').innerText = indeksSoal === 9 ? 'Selesai & Kumpulkan' : 'Berikutnya';
+        }
+
+        function pilihJawaban(idxPilihan) {
+            jawabanSiswa[indeksSoal] = idxPilihan;
+            tampilkanSoal();
+        }
+
+        function soalSebelumnya() {
+            if (indeksSoal > 0) {
+                indeksSoal--;
+                tampilkanSoal();
+            }
+        }
+
+        function soalBerikutnya() {
+            if (indeksSoal < 9) {
+                indeksSoal++;
+                tampilkanSoal();
+            } else {
+                if (confirm("Apakah Anda yakin ingin menyelesaikan ujian ini?")) {
+                    hitungDanSelesai();
+                }
+            }
+        }
+
+        // TIMER
+        function mulaiTimer() {
+            intervalTimer = setInterval(() => {
+                let menit = Math.floor(sisaWaktu / 60);
+                let detik = sisaWaktu % 60;
+                detik = detik < 10 ? '0' + detik : detik;
+                
+                document.getElementById('waktu-mundur').innerText = `${menit}:${detik}`;
+                
+                if (sisaWaktu <= 0) {
+                    clearInterval(intervalTimer);
+                    alert("Waktu habis! Jawaban Anda akan otomatis dikumpulkan.");
+                    hitungDanSelesai();
+                }
+                sisaWaktu--;
+            }, 1000);
+        }
+
+        // PROSES HITUNG SKOR & SIMPAN (REAL-TIME)
+        function hitungDanSelesai() {
+            clearInterval(intervalTimer);
+            let benar = 0;
+            
+            bankSoal.forEach((soal, idx) => {
+                if (jawabanSiswa[idx] === soal.c) {
+                    benar++;
+                }
+            });
+
+            const skorAkhir = benar * 10;
+            const waktuSekarang = new Date().toLocaleTimeString('id-ID');
+
+            // Simpan ke "database" LocalStorage
+            const rekap = JSON.parse(localStorage.getItem('rekapNilai'));
+            rekap.push({
+                nama: currentSiswa.nama,
+                nis: currentSiswa.nis,
+                skor: skorAkhir,
+                waktu: waktuSekarang
+            });
+            localStorage.setItem('rekapNilai', JSON.stringify(rekap));
+
+            // Tampilkan Halaman Hasil Siswa
+            document.getElementById('hasil-nama').innerText = currentSiswa.nama;
+            document.getElementById('hasil-nis').innerText = currentSiswa.nis;
+            document.getElementById('hasil-skor').innerText = skorAkhir;
+
+            pindahHalaman('halaman-hasil');
+        }
+
+        // DASHBOARD REKAP GURU
+        function muatTabelGuru() {
+            const tabel = document.getElementById('tabel-nilai');
+            tabel.innerHTML = "";
+            const data = JSON.parse(localStorage.getItem('rekapNilai'));
+
+            if (data.length === 0) {
+                tabel.innerHTML = `<tr><td colspan="4" style="text-align:center;">Belum ada siswa yang mengerjakan.</td></tr>`;
+                return;
+            }
+
+            data.forEach(siswa => {
+                const row = `<tr>
+                    <td>${siswa.nama}</td>
+                    <td>${siswa.nis}</td>
+                    <td><strong style="color:var(--primary-color)">${siswa.skor}</strong></td>
+                    <td>${siswa.waktu}</td>
+                </tr>`;
+                tabel.innerHTML += row;
+            });
+        }
+    </script>
+</body>
+</html>
